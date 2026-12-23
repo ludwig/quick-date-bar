@@ -20,6 +20,8 @@ struct CopyEntry: Identifiable {
     var hotKey: String?
     /// Whether the menu shows it before the user has chosen.
     var startsInMenu = true
+    /// Whether the user made it, so it can be deleted.
+    var isCustom = false
 
     /// The title as the Settings window lists it, e.g. "Today's date".
     var name: String {
@@ -98,19 +100,41 @@ struct CopyEntry: Identifiable {
         return item
     }
 
-    /// User-defined patterns from the `customFormats` default: an array of
-    /// dictionaries with `format` (DateFormatter pattern), optional `title`,
-    /// and optional single-character `key`. Example:
+    /// A format of the user's own, from one entry of the `customFormats` setting:
+    /// a dictionary with `format` (DateFormatter pattern), and optional `title`,
+    /// single-character `key`, `utc` and `id`. Settings writes them, and so
+    /// can the Terminal:
     ///
     ///     defaults write com.SixtyThreeBooks.SimpleMenuBarApp customFormats \
     ///         -array-add '{ title = "Copy month"; format = "yyyy-MM"; key = "m"; }'
-    static func custom(from defaults: UserDefaults = .standard) -> [CopyEntry] {
-        let raw = defaults.array(forKey: "customFormats") as? [[String: Any]] ?? []
-        return raw.compactMap { dict in
-            guard let format = dict["format"] as? String, !format.isEmpty else { return nil }
-            let title = dict["title"] as? String ?? "Copy \(format)"
-            let key = dict["key"] as? String ?? ""
-            return pattern("custom: \(title) \(format)", title, format, key: String(key.prefix(1)))
-        }
+    static func custom(_ saved: Any) -> CopyEntry? {
+        guard let saved = saved as? [String: Any], let format = saved["format"] as? String, !format.isEmpty else { return nil }
+        let title = saved["title"] as? String ?? "Copy \(format)"
+        let key = saved["key"] as? String ?? ""
+        // One from the Terminal has no ID of its own.
+        let id = saved["id"] as? String ?? "custom: \(title) \(format)"
+        var entry = pattern(id, title, format, key: String(key.prefix(1)), utc: saved["utc"] as? Bool ?? false)
+        entry.isCustom = true
+        return entry
+    }
+}
+
+/// A format being made in Settings.
+struct FormatDraft {
+    var format = ""
+    var name = ""
+    var key = ""
+    var utc = false
+
+    /// Whether it gives any text. DateFormatter drops letters it doesn't know.
+    var isUsable: Bool {
+        !DateFormats.string(format, from: .now).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The entry `CopyEntry.custom` reads back.
+    var saved: [String: Any] {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        let title = name.hasPrefix("Copy ") ? name : "Copy \(name.isEmpty ? format : name)"
+        return ["id": UUID().uuidString, "title": title, "format": format, "key": key, "utc": utc]
     }
 }

@@ -21,6 +21,7 @@ struct Tests {
         DateFormatsTests.run()
         PasteboardBackupTests.run()
         MenuChoicesTests.run()
+        CustomFormatTests.run()
         await MenuTests.run()
 
         if failures > 0 {
