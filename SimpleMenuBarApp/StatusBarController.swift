@@ -110,7 +110,7 @@ class StatusBarController: NSObject, NSMenuDelegate, NSWindowDelegate {
     /// `previous`, which would take the check mark down too soon.
     static func flash(
         _ button: NSButton,
-        replacing previous: Task<Void, Never>? = nil,
+        replacing previous: Task<Void, Never>?,
         for duration: Duration = .seconds(0.9)
     ) -> Task<Void, Never> {
         previous?.cancel()

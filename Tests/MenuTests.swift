@@ -60,12 +60,12 @@ enum MenuTests {
         }
 
         print("Check mark after a copy")
-        let first = StatusBarController.flash(button, for: .milliseconds(50))
+        let first = StatusBarController.flash(button, replacing: nil, for: .milliseconds(50))
         expect(icon(), "check mark", "right away")
         await first.value
         expect(icon(), "calendar", "a moment later")
 
-        let earlier = StatusBarController.flash(button, for: .milliseconds(50))
+        let earlier = StatusBarController.flash(button, replacing: nil, for: .milliseconds(50))
         let later = StatusBarController.flash(button, replacing: earlier, for: .milliseconds(150))
         await earlier.value
         expect(icon(), "check mark", "a second copy keeps it up")
