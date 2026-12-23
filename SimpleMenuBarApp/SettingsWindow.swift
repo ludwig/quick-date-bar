@@ -6,10 +6,13 @@
 import ServiceManagement
 import SwiftUI
 
-/// Which formats the menu shows, and Launch at Login.
+/// Which formats the menu shows, making and deleting your own, and Launch at
+/// Login.
 struct SettingsView: View {
     @ObservedObject var choices: MenuChoices
     @State private var loginStatus = SMAppService.mainApp.status
+    @State private var isMaking = false
+    @State private var deleting: CopyEntry?
 
     var body: some View {
         // Ticks, so each row shows what it would copy now.
@@ -22,10 +25,9 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                if !choices.available.isEmpty {
-                    Section("More formats") {
-                        ForEach(choices.available) { row($0, inMenu: false, at: context.date) }
-                    }
+                Section("More formats") {
+                    ForEach(choices.available) { row($0, inMenu: false, at: context.date) }
+                    Button("New format…") { isMaking = true }
                 }
                 Section {
                     Toggle("Launch at Login", isOn: Binding(get: { loginStatus == .enabled }, set: setLaunchAtLogin))
@@ -40,6 +42,18 @@ struct SettingsView: View {
         }
         .frame(width: 460)
         .frame(minHeight: 300)
+        .sheet(isPresented: $isMaking) { FormatSheet(choices: choices) }
+        .confirmationDialog(
+            "Delete “\(deleting?.name ?? "")”?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { entry in
+            Button("Delete", role: .destructive) {
+                withAnimation { choices.delete(entry) }
+            }
+        } message: { _ in
+            Text("You can’t undo this.")
+        }
         // It can change in System Settings while this window is open.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             loginStatus = SMAppService.mainApp.status
@@ -61,17 +75,23 @@ struct SettingsView: View {
             .help(action)
             .accessibilityLabel("\(action): \(entry.name)")
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(entry.name)
-                Text(entry.detail(at: date))
-                    .font(.callout)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            .lineLimit(1)
+            EntryText(title: entry.name, detail: entry.detail(at: date))
             Spacer()
+            if entry.isCustom {
+                Button {
+                    deleting = entry
+                } label: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("Delete this format")
+                .accessibilityLabel("Delete \(entry.name)")
+            }
             Text(entry.keyLabel)
                 .foregroundStyle(.secondary)
+                // Lines the trash icons up, also beside a row without a key.
+                .frame(minWidth: 26, alignment: .trailing)
         }
     }
 
@@ -91,6 +111,23 @@ struct SettingsView: View {
             NSLog("Launch at Login change failed: %@", error.localizedDescription)
         }
         loginStatus = service.status
+    }
+}
+
+/// An item's title over what it would copy.
+struct EntryText: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title)
+            Text(detail)
+                .font(.callout)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
     }
 }
 

@@ -14,6 +14,7 @@
 		A01E1D7129EC14A40008E519 /* DateFormats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7029EC14A40008E519 /* DateFormats.swift */; };
 		A01E1D7329EC14A40008E519 /* PasteboardBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */; };
 		A01E1D7529EC14A40008E519 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7429EC14A40008E519 /* GlobalHotKey.swift */; };
+		A01E1D7D29EC14A40008E519 /* FormatSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7C29EC14A40008E519 /* FormatSheet.swift */; };
 		A01E1D7B29EC14A40008E519 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7A29EC14A40008E519 /* SettingsWindow.swift */; };
 		A01E1D7929EC14A40008E519 /* MenuChoices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7829EC14A40008E519 /* MenuChoices.swift */; };
 		A01E1D7729EC14A40008E519 /* CopyEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7629EC14A40008E519 /* CopyEntry.swift */; };
@@ -29,6 +30,7 @@
 		A01E1D7029EC14A40008E519 /* DateFormats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormats.swift; sourceTree = "<group>"; };
 		A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardBackup.swift; sourceTree = "<group>"; };
 		A01E1D7429EC14A40008E519 /* GlobalHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
+		A01E1D7C29EC14A40008E519 /* FormatSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatSheet.swift; sourceTree = "<group>"; };
 		A01E1D7A29EC14A40008E519 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
 		A01E1D7829EC14A40008E519 /* MenuChoices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuChoices.swift; sourceTree = "<group>"; };
 		A01E1D7629EC14A40008E519 /* CopyEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyEntry.swift; sourceTree = "<group>"; };
@@ -72,6 +74,7 @@
 				A01E1D7029EC14A40008E519 /* DateFormats.swift */,
 				A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */,
 				A01E1D7429EC14A40008E519 /* GlobalHotKey.swift */,
+				A01E1D7C29EC14A40008E519 /* FormatSheet.swift */,
 				A01E1D7A29EC14A40008E519 /* SettingsWindow.swift */,
 				A01E1D7829EC14A40008E519 /* MenuChoices.swift */,
 				A01E1D7629EC14A40008E519 /* CopyEntry.swift */,
@@ -152,6 +155,7 @@
 				A01E1D7129EC14A40008E519 /* DateFormats.swift in Sources */,
 				A01E1D7329EC14A40008E519 /* PasteboardBackup.swift in Sources */,
 				A01E1D7529EC14A40008E519 /* GlobalHotKey.swift in Sources */,
+				A01E1D7D29EC14A40008E519 /* FormatSheet.swift in Sources */,
 				A01E1D7B29EC14A40008E519 /* SettingsWindow.swift in Sources */,
 				A01E1D7929EC14A40008E519 /* MenuChoices.swift in Sources */,
 				A01E1D7729EC14A40008E519 /* CopyEntry.swift in Sources */,
