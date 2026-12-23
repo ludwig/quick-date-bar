@@ -1,6 +1,6 @@
 //
 //  MenuChoices.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import Combine

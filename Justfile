@@ -2,8 +2,8 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 project_root := justfile_directory()
 derived_data := project_root / "build/DerivedData"
-# The source folder and the Xcode project keep the app's first name.
-project := "SimpleMenuBarApp"
+# The source folder and the Xcode project.
+project := "QuickDateBar"
 app_name := "Quick Date Bar"
 release_app := derived_data / "Build/Products/Release" / app_name + ".app"
 installed_app := "/Applications" / app_name + ".app"

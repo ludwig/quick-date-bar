@@ -1,6 +1,6 @@
 //
 //  CopyEntry.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import Cocoa

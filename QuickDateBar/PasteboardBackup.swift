@@ -1,6 +1,6 @@
 //
 //  PasteboardBackup.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import Cocoa

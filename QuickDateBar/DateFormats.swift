@@ -1,6 +1,6 @@
 //
 //  DateFormats.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import Foundation

@@ -1,6 +1,6 @@
 //
 //  SettingsWindow.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import ServiceManagement

@@ -1,6 +1,6 @@
 //
 //  AppDelegate.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 //  Created by Luis Armendariz on 4/16/23.
 //
