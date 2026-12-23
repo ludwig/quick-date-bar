@@ -37,15 +37,20 @@ final class MenuChoices: ObservableObject {
         return "123456789abcdefghijklmnoprstuvwxyz".map(String.init).filter { !taken.contains($0) }
     }
 
+    /// Adding the same draft again replaces it, so a double click makes one.
     func add(_ draft: FormatDraft) {
-        customFormats.append(draft.saved)
+        customFormats = customFormats(without: draft.id) + [draft.saved]
     }
 
     /// Also forgets whether the menu showed it, so it starts there if it's
     /// added back.
     func delete(_ entry: CopyEntry) {
-        customFormats.removeAll { CopyEntry.custom($0)?.id == entry.id }
+        customFormats = customFormats(without: entry.id)
         changes[entry.id] = nil
+    }
+
+    private func customFormats(without id: String) -> [Any] {
+        customFormats.filter { CopyEntry.custom($0)?.id != id }
     }
 
     private var changes: [String: Bool] {

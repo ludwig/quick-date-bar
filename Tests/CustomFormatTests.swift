@@ -30,7 +30,15 @@ enum CustomFormatTests {
         choices.add(FormatDraft(format: "yyyy"))
         choices.add(FormatDraft(format: "yyyy"))
         expect(last(), "Copy yyyy [] 2026", "without a name")
+        expect(choices.library.suffix(2).map(\.name).joined(separator: ", "), "yyyy, yyyy", "Settings lists it by its pattern, as typed")
         expect("\(Set(choices.library.map(\.id)).count)", "\(choices.library.count)", "the same format twice is two items")
+
+        let day = FormatDraft(format: "dd", name: "day")
+        choices.add(day)
+        choices.add(day)
+        expect("\(choices.library.count { $0.name == "Day" })", "1", "pressing Add twice makes one")
+        let typed = CopyEntry.custom(["format": "HH:mm", "utc": "YES"]) // the Terminal saves it as text
+        expect(typed?.detail(at: evening) ?? "none", "02:17", "UTC from the Terminal")
 
         let usable = ["", " ", "n", "yyyy", "'at'"].map { FormatDraft(format: $0).isUsable }
         expect("\(usable)", "[false, false, false, true, true]", "a format has to give some text")

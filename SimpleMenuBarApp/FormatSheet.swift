@@ -17,13 +17,12 @@ struct FormatSheet: View {
             Form {
                 Section("New format") {
                     TextField("Format", text: $draft.format, prompt: Text("yyyy-MM-dd"))
-                        .autocorrectionDisabled()
                         .focused($isTypingFormat)
                     VStack(alignment: .leading, spacing: 8) {
                         // These tick, but the text fields and the key don't
                         // need to redraw every second.
                         TimelineView(.periodic(from: .now, by: 1)) { parts(at: $0.date) }
-                        Text("Put words in 'single quotes'. [All the letters](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns)")
+                        Text("Put text in 'single quotes', like 'T'. [All the letters](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns)")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -39,6 +38,7 @@ struct FormatSheet: View {
                 }
             }
             .formStyle(.grouped)
+            .autocorrectionDisabled()
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }

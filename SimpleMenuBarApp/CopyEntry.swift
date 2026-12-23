@@ -22,11 +22,14 @@ struct CopyEntry: Identifiable {
     var startsInMenu = true
     /// Whether the user made it, so it can be deleted.
     var isCustom = false
+    /// A format without a name goes by its pattern.
+    var isNamed = true
 
-    /// The title as the Settings window lists it, e.g. "Today's date".
+    /// The title as the Settings window lists it, e.g. "Today's date". A pattern
+    /// stays as it is, since a capital letter would mean something else.
     var name: String {
         let name = title.hasPrefix("Copy ") ? title.dropFirst(5) : title[...]
-        return name.prefix(1).uppercased() + name.dropFirst()
+        return isNamed ? name.prefix(1).uppercased() + name.dropFirst() : String(name)
     }
 
     /// Its key while the menu is open. A capital letter needs Shift.
@@ -113,20 +116,25 @@ struct CopyEntry: Identifiable {
         let key = saved["key"] as? String ?? ""
         // One from the Terminal has no ID of its own.
         let id = saved["id"] as? String ?? "custom: \(title) \(format)"
-        var entry = pattern(id, title, format, key: String(key.prefix(1)), utc: saved["utc"] as? Bool ?? false)
+        // The Terminal saves a yes or no as text.
+        let utc = (saved["utc"] as AnyObject?)?.boolValue ?? false
+        var entry = pattern(id, title, format, key: String(key.prefix(1)), utc: utc)
         entry.isCustom = true
+        entry.isNamed = title != "Copy \(format)"
         return entry
     }
 }
 
 /// A format being made in Settings.
 struct FormatDraft {
+    var id = UUID().uuidString
     var format = ""
     var name = ""
     var key = ""
     var utc = false
 
-    /// Whether it gives any text. DateFormatter drops letters it doesn't know.
+    /// Whether it gives any text. DateFormatter leaves out a letter it doesn't
+    /// know, and can leave out the rest with it.
     var isUsable: Bool {
         !DateFormats.string(format, from: .now).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
@@ -135,6 +143,6 @@ struct FormatDraft {
     var saved: [String: Any] {
         let name = name.trimmingCharacters(in: .whitespaces)
         let title = name.hasPrefix("Copy ") ? name : "Copy \(name.isEmpty ? format : name)"
-        return ["id": UUID().uuidString, "title": title, "format": format, "key": key, "utc": utc]
+        return ["id": id, "title": title, "format": format, "key": key, "utc": utc]
     }
 }

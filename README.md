@@ -38,7 +38,7 @@ such as `yyyy-MM`, or build it from the buttons under the field, and see what it
 copies as you go. It can use UTC, and have a name and a key. Only keys no other
 format has are listed. The trash icon next to a format of yours deletes it.
 
-The Terminal can add one too, with or without a title and a key:
+The Terminal can add one too. Only `format` is needed, and `utc = 1;` makes it UTC:
 
 ```sh
 defaults write com.SixtyThreeBooks.SimpleMenuBarApp customFormats \
