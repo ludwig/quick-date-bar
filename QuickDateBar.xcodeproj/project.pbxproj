@@ -24,7 +24,7 @@
 		A01E1D5229EC13F50008E519 /* Quick Date Bar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Quick Date Bar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A01E1D5529EC13F50008E519 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A01E1D5929EC13F60008E519 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A01E1D5E29EC13F60008E519 /* SimpleMenuBarApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SimpleMenuBarApp.entitlements; sourceTree = "<group>"; };
+		A01E1D5E29EC13F60008E519 /* QuickDateBar.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuickDateBar.entitlements; sourceTree = "<group>"; };
 		A01E1D6429EC14A40008E519 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
 		A01E1D6929EC1B5B0008E519 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		A01E1D7029EC14A40008E519 /* DateFormats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormats.swift; sourceTree = "<group>"; };
@@ -50,7 +50,7 @@
 		A01E1D4929EC13F50008E519 = {
 			isa = PBXGroup;
 			children = (
-				A01E1D5429EC13F50008E519 /* SimpleMenuBarApp */,
+				A01E1D5429EC13F50008E519 /* QuickDateBar */,
 				A01E1D5329EC13F50008E519 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -63,13 +63,13 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		A01E1D5429EC13F50008E519 /* SimpleMenuBarApp */ = {
+		A01E1D5429EC13F50008E519 /* QuickDateBar */ = {
 			isa = PBXGroup;
 			children = (
 				A01E1D5529EC13F50008E519 /* AppDelegate.swift */,
 				A01E1D6929EC1B5B0008E519 /* main.swift */,
 				A01E1D5929EC13F60008E519 /* Assets.xcassets */,
-				A01E1D5E29EC13F60008E519 /* SimpleMenuBarApp.entitlements */,
+				A01E1D5E29EC13F60008E519 /* QuickDateBar.entitlements */,
 				A01E1D6429EC14A40008E519 /* StatusBarController.swift */,
 				A01E1D7029EC14A40008E519 /* DateFormats.swift */,
 				A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */,
@@ -79,15 +79,15 @@
 				A01E1D7829EC14A40008E519 /* MenuChoices.swift */,
 				A01E1D7629EC14A40008E519 /* CopyEntry.swift */,
 			);
-			path = SimpleMenuBarApp;
+			path = QuickDateBar;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A01E1D5129EC13F50008E519 /* SimpleMenuBarApp */ = {
+		A01E1D5129EC13F50008E519 /* QuickDateBar */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A01E1D6129EC13F60008E519 /* Build configuration list for PBXNativeTarget "SimpleMenuBarApp" */;
+			buildConfigurationList = A01E1D6129EC13F60008E519 /* Build configuration list for PBXNativeTarget "QuickDateBar" */;
 			buildPhases = (
 				A01E1D4E29EC13F50008E519 /* Sources */,
 				A01E1D4F29EC13F50008E519 /* Frameworks */,
@@ -97,8 +97,8 @@
 			);
 			dependencies = (
 			);
-			name = SimpleMenuBarApp;
-			productName = SimpleMenuBarApp;
+			name = QuickDateBar;
+			productName = QuickDateBar;
 			productReference = A01E1D5229EC13F50008E519 /* Quick Date Bar.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -117,7 +117,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A01E1D4D29EC13F50008E519 /* Build configuration list for PBXProject "SimpleMenuBarApp" */;
+			buildConfigurationList = A01E1D4D29EC13F50008E519 /* Build configuration list for PBXProject "QuickDateBar" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -130,7 +130,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A01E1D5129EC13F50008E519 /* SimpleMenuBarApp */,
+				A01E1D5129EC13F50008E519 /* QuickDateBar */,
 			);
 		};
 /* End PBXProject section */
@@ -285,7 +285,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = SimpleMenuBarApp/SimpleMenuBarApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = QuickDateBar/QuickDateBar.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 4;
@@ -312,7 +312,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = SimpleMenuBarApp/SimpleMenuBarApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = QuickDateBar/QuickDateBar.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 4;
@@ -337,7 +337,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A01E1D4D29EC13F50008E519 /* Build configuration list for PBXProject "SimpleMenuBarApp" */ = {
+		A01E1D4D29EC13F50008E519 /* Build configuration list for PBXProject "QuickDateBar" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A01E1D5F29EC13F60008E519 /* Debug */,
@@ -346,7 +346,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A01E1D6129EC13F60008E519 /* Build configuration list for PBXNativeTarget "SimpleMenuBarApp" */ = {
+		A01E1D6129EC13F60008E519 /* Build configuration list for PBXNativeTarget "QuickDateBar" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A01E1D6229EC13F60008E519 /* Debug */,

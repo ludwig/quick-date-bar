@@ -87,16 +87,16 @@ just clean
 
 ## Layout
 
-The source folder, the Xcode project and the bundle ID keep the app's first name,
-SimpleMenuBarApp. Changing the ID would lose everyone's settings.
+The bundle ID keeps the app's first name, SimpleMenuBarApp. A new ID would lose everyone's
+settings.
 
-- `SimpleMenuBarApp/StatusBarController.swift`: the menu, its icon and the hotkey.
-- `SimpleMenuBarApp/CopyEntry.swift`: everything the app can copy.
-- `SimpleMenuBarApp/MenuChoices.swift`: which of those the menu shows, and the formats you made.
-- `SimpleMenuBarApp/SettingsWindow.swift`: the Settings window (SwiftUI).
-- `SimpleMenuBarApp/FormatSheet.swift`: its sheet for making a format.
-- `SimpleMenuBarApp/DateFormats.swift`: all date rendering (Foundation only, testable).
-- `SimpleMenuBarApp/PasteboardBackup.swift`: copy with snapshot, restore, privacy check.
-- `SimpleMenuBarApp/GlobalHotKey.swift`: Carbon `RegisterEventHotKey` wrapper.
+- `QuickDateBar/StatusBarController.swift`: the menu, its icon and the hotkey.
+- `QuickDateBar/CopyEntry.swift`: everything the app can copy.
+- `QuickDateBar/MenuChoices.swift`: which of those the menu shows, and the formats you made.
+- `QuickDateBar/SettingsWindow.swift`: the Settings window (SwiftUI).
+- `QuickDateBar/FormatSheet.swift`: its sheet for making a format.
+- `QuickDateBar/DateFormats.swift`: all date rendering (Foundation only, testable).
+- `QuickDateBar/PasteboardBackup.swift`: copy with snapshot, restore, privacy check.
+- `QuickDateBar/GlobalHotKey.swift`: Carbon `RegisterEventHotKey` wrapper.
 - `Tests/`: run by `just test` with plain `swiftc`, on a private pasteboard.
 - `scripts/make-icon.swift`: draws the app icon (calendar SF Symbol on a blue tile); `just icon` writes all sizes into the asset catalog.

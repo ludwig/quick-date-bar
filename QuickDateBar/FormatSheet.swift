@@ -1,6 +1,6 @@
 //
 //  FormatSheet.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import SwiftUI

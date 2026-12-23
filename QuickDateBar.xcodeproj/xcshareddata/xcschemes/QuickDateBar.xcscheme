@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A01E1D5129EC13F50008E519"
                BuildableName = "Quick Date Bar.app"
-               BlueprintName = "SimpleMenuBarApp"
-               ReferencedContainer = "container:SimpleMenuBarApp.xcodeproj">
+               BlueprintName = "QuickDateBar"
+               ReferencedContainer = "container:QuickDateBar.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -45,8 +45,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A01E1D5129EC13F50008E519"
             BuildableName = "Quick Date Bar.app"
-            BlueprintName = "SimpleMenuBarApp"
-            ReferencedContainer = "container:SimpleMenuBarApp.xcodeproj">
+            BlueprintName = "QuickDateBar"
+            ReferencedContainer = "container:QuickDateBar.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -62,8 +62,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A01E1D5129EC13F50008E519"
             BuildableName = "Quick Date Bar.app"
-            BlueprintName = "SimpleMenuBarApp"
-            ReferencedContainer = "container:SimpleMenuBarApp.xcodeproj">
+            BlueprintName = "QuickDateBar"
+            ReferencedContainer = "container:QuickDateBar.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

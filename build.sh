@@ -3,8 +3,8 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-project_path="$script_dir/SimpleMenuBarApp.xcodeproj"
-scheme="SimpleMenuBarApp"
+project_path="$script_dir/QuickDateBar.xcodeproj"
+scheme="QuickDateBar"
 configuration="${CONFIGURATION:-Release}"
 derived_data_path="${DERIVED_DATA_PATH:-$script_dir/build/DerivedData}"
 

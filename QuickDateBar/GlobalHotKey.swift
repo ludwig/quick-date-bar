@@ -1,6 +1,6 @@
 //
 //  GlobalHotKey.swift
-//  SimpleMenuBarApp
+//  QuickDateBar
 //
 
 import Carbon
