@@ -42,10 +42,9 @@ enum MenuTests {
         expect(describe(.todaysDate, hotKeyActive: false), "Copy today's date [1] 2026-12-23", "no hotkey hint when it isn't registered")
         expect("\(DateFormats.hugoFrontMatter(from: noon).split(separator: "\n").count)", "6", "Hugo template's line count")
 
-        let suite = "quick-date-bar-tests"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set([["title": "Copy month", "format": "yyyy-MM", "key": "m"], ["format": "yyyy"], ["title": "no format"]], forKey: "customFormats")
+        // Registered defaults stay in memory, so a run leaves no file behind.
+        let defaults = UserDefaults.standard
+        defaults.register(defaults: ["customFormats": [["title": "Copy month", "format": "yyyy-MM", "key": "m"], ["format": "yyyy"], ["title": "no format"]]])
         expect(CopyEntry.custom(from: defaults).map { describe($0) }.joined(separator: "; "), "Copy month [m] 2026-12; Copy yyyy [] 2026", "custom formats")
     }
 
@@ -63,8 +62,7 @@ enum MenuTests {
         expect(icon(), "calendar", "a moment later")
 
         let earlier = StatusBarController.flash(button, for: .milliseconds(50))
-        earlier.cancel()
-        let later = StatusBarController.flash(button, for: .milliseconds(150))
+        let later = StatusBarController.flash(button, replacing: earlier, for: .milliseconds(150))
         await earlier.value
         expect(icon(), "check mark", "a second copy keeps it up")
         await later.value

@@ -181,9 +181,14 @@ class StatusBarController: NSObject, NSMenuDelegate {
         return image
     }()
 
-    /// Shows the check mark on `button`, then the calendar again. Cancel the
-    /// task to leave the check mark up for a later call to take down.
-    static func flash(_ button: NSButton, for duration: Duration = .seconds(0.9)) -> Task<Void, Never> {
+    /// Shows the check mark on `button`, then the calendar again. Cancels
+    /// `previous`, which would take the check mark down too soon.
+    static func flash(
+        _ button: NSButton,
+        replacing previous: Task<Void, Never>? = nil,
+        for duration: Duration = .seconds(0.9)
+    ) -> Task<Void, Never> {
+        previous?.cancel()
         button.image = checkIcon
         return Task {
             try? await Task.sleep(for: duration)
@@ -196,8 +201,7 @@ class StatusBarController: NSObject, NSMenuDelegate {
     /// The only sign the hotkey gives that it worked.
     private func showCheckMark() {
         guard let button = statusItem.button else { return }
-        flash?.cancel()
-        flash = Self.flash(button)
+        flash = Self.flash(button, replacing: flash)
     }
 
     // MARK: - Menu
