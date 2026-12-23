@@ -11,7 +11,6 @@ import Foundation
 /// the Accessibility permission that NSEvent global monitors require.
 final class GlobalHotKey {
     private static let signature: OSType = 0x5144_4254 // 'QDBT'
-    private static var nextID: UInt32 = 1
 
     private let id: EventHotKeyID
     private let action: () -> Void
@@ -23,8 +22,8 @@ final class GlobalHotKey {
     ///   - modifiers: Carbon modifier mask, e.g. `cmdKey | optionKey`.
     init?(keyCode: Int, modifiers: Int, action: @escaping () -> Void) {
         self.action = action
-        self.id = EventHotKeyID(signature: Self.signature, id: Self.nextID)
-        Self.nextID += 1
+        // Carbon's modifier masks fit in 16 bits, so each combination has its own ID.
+        self.id = EventHotKeyID(signature: Self.signature, id: UInt32(keyCode << 16 | modifiers))
 
         var eventType = EventTypeSpec(
             eventClass: OSType(kEventClassKeyboard),

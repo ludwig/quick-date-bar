@@ -46,11 +46,11 @@ install: build-if-needed
     echo "installed {{installed_app}}"
     open "{{installed_app}}"
 
-# Compile and run the DateFormats boundary-date checks (no Xcode test target needed).
+# Compile and run the checks (no Xcode test target needed).
 test:
     mkdir -p build
-    swiftc -O -o build/date-formats-tests {{app_name}}/DateFormats.swift Tests/DateFormatsTests.swift
-    build/date-formats-tests
+    swiftc -swift-version 6 -o build/tests {{app_name}}/{DateFormats,PasteboardBackup,GlobalHotKey,StatusBarController}.swift Tests/*.swift
+    build/tests
 
 # Regenerate the app icon PNGs in AppIcon.appiconset from scripts/make-icon.swift.
 icon:

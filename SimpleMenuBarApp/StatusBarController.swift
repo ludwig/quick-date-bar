@@ -10,6 +10,7 @@ import Cocoa
 import ServiceManagement
 
 /// One copyable menu item: how to title it and what to put on the pasteboard.
+@MainActor
 struct CopyEntry {
     let title: (Date) -> String
     let render: (Date) -> String
@@ -73,6 +74,7 @@ struct CopyEntry {
     }
 }
 
+@MainActor
 class StatusBarController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let menu = NSMenu()
@@ -95,13 +97,6 @@ class StatusBarController: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         statusItem.menu = menu
         statusItem.button?.image = Self.menuBarIcon()
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(timeZoneDidChange),
-            name: .NSSystemTimeZoneDidChange,
-            object: nil
-        )
 
         // ⌃⌥⌘D copies today's date from any app.
         dateHotKey = GlobalHotKey(
@@ -231,10 +226,6 @@ class StatusBarController: NSObject, NSMenuDelegate {
         } catch {
             NSLog("Launch at Login change failed: %@", error.localizedDescription)
         }
-    }
-
-    @objc private func timeZoneDidChange() {
-        DateFormats.resetCache()
     }
 
     @objc private func quitApp() {
