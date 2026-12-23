@@ -6,8 +6,9 @@
 import Cocoa
 
 /// Writes strings to the pasteboard while keeping whatever the user had there,
-/// so an accidental copy can be undone.
-final class PasteboardBackup {
+/// so an accidental copy can be undone. Not final, so tests can stand in for
+/// the paste permission.
+class PasteboardBackup {
     private let pasteboard: NSPasteboard
     private var savedItems: [NSPasteboardItem] = []
     /// The pasteboard's change count right after this app last wrote to it.
@@ -57,10 +58,8 @@ final class PasteboardBackup {
         if pasteboard.changeCount != ownChangeCount {
             savedItems = isReadAllowed ? snapshot() : []
         }
-        pasteboard.clearContents()
-        let copied = pasteboard.setString(string, forType: .string)
-        ownChangeCount = pasteboard.changeCount
-        return copied
+        ownChangeCount = pasteboard.clearContents()
+        return pasteboard.setString(string, forType: .string)
     }
 
     /// Returns whether the saved items are back on the pasteboard.
@@ -71,16 +70,17 @@ final class PasteboardBackup {
         return pasteboard.writeObjects(savedItems)
     }
 
-    /// Copies every pasteboard item with all of its representations.
+    /// Copies every pasteboard item with all of its representations. Leaves out
+    /// an item that yields no data: there would be nothing to restore.
     private func snapshot() -> [NSPasteboardItem] {
-        (pasteboard.pasteboardItems ?? []).map { item in
+        (pasteboard.pasteboardItems ?? []).compactMap { item in
             let copy = NSPasteboardItem()
             for type in item.types {
                 if let data = item.data(forType: type) {
                     copy.setData(data, forType: type)
                 }
             }
-            return copy
+            return copy.types.isEmpty ? nil : copy
         }
     }
 }
