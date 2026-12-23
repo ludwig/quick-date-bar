@@ -23,8 +23,8 @@ struct FormatSheet: View {
                         // need to redraw every second.
                         TimelineView(.periodic(from: .now, by: 1)) { parts(at: $0.date) }
                         Group {
-                            if draft.hasWrongYear {
-                                Label("YYYY gives the wrong year around New Year. Use yyyy.", systemImage: "exclamationmark.triangle.fill")
+                            if let warning = draft.yearWarning {
+                                Label(warning, systemImage: "exclamationmark.triangle.fill")
                                     .symbolRenderingMode(.multicolor)
                             } else {
                                 Text("Put text in 'single quotes', like 'T'. [All the letters](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns)")
