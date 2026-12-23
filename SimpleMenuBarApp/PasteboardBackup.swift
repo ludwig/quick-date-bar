@@ -49,21 +49,26 @@ final class PasteboardBackup {
         "Restore is unavailable until SimpleMenuBarApp is allowed under "
         + "System Settings › Privacy & Security › Paste from Other Apps."
 
-    func copy(_ string: String) {
+    /// Returns whether the string is on the pasteboard.
+    @discardableResult
+    func copy(_ string: String) -> Bool {
         // An unchanged count means the pasteboard still holds this app's own
         // text, so what the user had is already saved.
         if pasteboard.changeCount != ownChangeCount {
             savedItems = isReadAllowed ? snapshot() : []
         }
         pasteboard.clearContents()
-        pasteboard.setString(string, forType: .string)
+        let copied = pasteboard.setString(string, forType: .string)
         ownChangeCount = pasteboard.changeCount
+        return copied
     }
 
-    func restore() {
+    /// Returns whether the saved items are back on the pasteboard.
+    @discardableResult
+    func restore() -> Bool {
+        defer { savedItems = [] }
         pasteboard.clearContents()
-        pasteboard.writeObjects(savedItems)
-        savedItems = []
+        return pasteboard.writeObjects(savedItems)
     }
 
     /// Copies every pasteboard item with all of its representations.

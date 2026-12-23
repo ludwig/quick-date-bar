@@ -9,53 +9,64 @@ import Carbon.HIToolbox
 import Cocoa
 import ServiceManagement
 
-/// One copyable menu item: how to title it and what to put on the pasteboard.
+/// One copyable menu item: its title, the text it puts on the pasteboard, and
+/// the smaller line under the title.
 @MainActor
 struct CopyEntry {
-    let title: (Date) -> String
-    let render: (Date) -> String
+    let title: String
     let keyEquivalent: String
+    let render: (Date) -> String
+    /// Shown under the title when the text itself wouldn't help.
+    var note: String?
+    /// The global hotkey that copies the same thing.
+    var hotKey: String?
 
-    /// A plain pattern whose live value is shown in the title.
+    /// An item whose text comes from a DateFormatter pattern.
     static func pattern(_ title: String, _ pattern: String, key: String) -> CopyEntry {
-        CopyEntry(
-            title: { "\(title) (\(DateFormats.string(pattern, from: $0)))" },
-            render: { DateFormats.string(pattern, from: $0) },
-            keyEquivalent: key
-        )
+        CopyEntry(title: title, keyEquivalent: key, render: { DateFormats.string(pattern, from: $0) })
     }
 
-    static let todaysDate = pattern("Copy today's date", DateFormats.date, key: "1")
+    static let todaysDate = CopyEntry(
+        title: "Copy today's date",
+        keyEquivalent: "1",
+        render: { DateFormats.string(DateFormats.date, from: $0) },
+        hotKey: "⌃⌥⌘D"
+    )
 
     static let builtIn: [CopyEntry] = [
         todaysDate,
-        CopyEntry(
-            title: { _ in "Copy now in ISO8601 format" },
-            render: { DateFormats.iso8601(from: $0) },
-            keyEquivalent: "2"
-        ),
-        CopyEntry(
-            title: { _ in "Copy now as filename string" },
-            render: { DateFormats.string(DateFormats.filename, from: $0) },
-            keyEquivalent: "3"
-        ),
+        CopyEntry(title: "Copy now in ISO8601 format", keyEquivalent: "2", render: DateFormats.iso8601),
+        pattern("Copy now as filename string", DateFormats.filename, key: "3"),
         pattern("Copy current week", DateFormats.week, key: "w"),
+        pattern("Copy Evernote journal prefix", DateFormats.journalPrefix, key: "e"),
         CopyEntry(
-            title: { _ in "Copy Evernote journal prefix" },
-            render: { DateFormats.string(DateFormats.journalPrefix, from: $0) },
-            keyEquivalent: "e"
+            title: "Copy Hugo front matter template",
+            keyEquivalent: "f",
+            render: DateFormats.hugoFrontMatter,
+            note: "six lines, dated now"
         ),
         CopyEntry(
-            title: { _ in "Copy Hugo front matter template" },
-            render: { DateFormats.hugoFrontMatter(from: $0) },
-            keyEquivalent: "f"
-        ),
-        CopyEntry(
-            title: { _ in "Copy new UUID" },
+            title: "Copy new UUID",
+            keyEquivalent: "u",
             render: { _ in UUID().uuidString.lowercased() },
-            keyEquivalent: "u"
+            note: "a new random one each time"
         ),
     ]
+
+    /// The item to show in the menu, with what it would copy at `date`.
+    func menuItem(at date: Date, hotKeyActive: Bool) -> NSMenuItem {
+        var detail = note ?? render(date)
+        if let hotKey, hotKeyActive {
+            detail += ", or \(hotKey) from any app"
+        }
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: keyEquivalent)
+        if #available(macOS 14.4, *) {
+            item.subtitle = detail
+        } else {
+            item.title += " (\(detail))"
+        }
+        return item
+    }
 
     /// User-defined patterns from the `customFormats` default: an array of
     /// dictionaries with `format` (DateFormatter pattern), optional `title`,
@@ -82,6 +93,7 @@ class StatusBarController: NSObject, NSMenuDelegate {
     private let restoreItem: NSMenuItem
     private var entries: [CopyEntry] = []
     private var dateHotKey: GlobalHotKey?
+    private var flash: Task<Void, Never>?
 
     override init() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -96,7 +108,7 @@ class StatusBarController: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
-        statusItem.button?.image = Self.menuBarIcon()
+        statusItem.button?.image = Self.icon
 
         // ⌃⌥⌘D copies today's date from any app.
         dateHotKey = GlobalHotKey(
@@ -115,7 +127,7 @@ class StatusBarController: NSObject, NSMenuDelegate {
     /// A solid calendar with a star cut out. As a template image the menu bar
     /// tints it dark or light to match its appearance, and the cutouts show
     /// the bar through, so it reads heavier than the outline SF Symbol.
-    private static func menuBarIcon() -> NSImage {
+    static let icon: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
             guard let context = NSGraphicsContext.current else { return false }
             NSColor.black.setFill()
@@ -147,12 +159,51 @@ class StatusBarController: NSObject, NSMenuDelegate {
         image.isTemplate = true
         image.accessibilityDescription = "Quick Date"
         return image
+    }()
+
+    /// Stands in for the calendar after a copy, at the same size so nothing in
+    /// the menu bar moves.
+    static let checkIcon: NSImage = {
+        let image = NSImage(size: icon.size, flipped: false) { _ in
+            let check = NSBezierPath()
+            check.move(to: NSPoint(x: 3.5, y: 8.4))
+            check.line(to: NSPoint(x: 7.4, y: 4.6))
+            check.line(to: NSPoint(x: 14.6, y: 13))
+            check.lineWidth = 2.4
+            check.lineCapStyle = .round
+            check.lineJoinStyle = .round
+            NSColor.black.setStroke()
+            check.stroke()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "Copied"
+        return image
+    }()
+
+    /// Shows the check mark on `button`, then the calendar again. Cancel the
+    /// task to leave the check mark up for a later call to take down.
+    static func flash(_ button: NSButton, for duration: Duration = .seconds(0.9)) -> Task<Void, Never> {
+        button.image = checkIcon
+        return Task {
+            try? await Task.sleep(for: duration)
+            if !Task.isCancelled {
+                button.image = icon
+            }
+        }
+    }
+
+    /// The only sign the hotkey gives that it worked.
+    private func showCheckMark() {
+        guard let button = statusItem.button else { return }
+        flash?.cancel()
+        flash = Self.flash(button)
     }
 
     // MARK: - Menu
 
-    /// Rebuilds every item right before the menu is shown, so titles carry
-    /// the current date.
+    /// Rebuilds every item right before the menu is shown, so each one shows
+    /// what it would copy now.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let now = Date()
@@ -170,11 +221,8 @@ class StatusBarController: NSObject, NSMenuDelegate {
             if index == CopyEntry.builtIn.count {
                 menu.addItem(.separator())
             }
-            let item = NSMenuItem(
-                title: entry.title(now),
-                action: #selector(copyEntry(_:)),
-                keyEquivalent: entry.keyEquivalent
-            )
+            let item = entry.menuItem(at: now, hotKeyActive: dateHotKey != nil)
+            item.action = #selector(copyEntry(_:))
             item.target = self
             item.tag = index
             menu.addItem(item)
@@ -203,11 +251,15 @@ class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func copy(_ entry: CopyEntry) {
-        pasteboard.copy(entry.render(Date()))
+        if pasteboard.copy(entry.render(Date())) {
+            showCheckMark()
+        }
     }
 
     @objc private func restoreOldPasteboardItem() {
-        pasteboard.restore()
+        if pasteboard.restore() {
+            showCheckMark()
+        }
     }
 
     @objc private func toggleLaunchAtLogin() {

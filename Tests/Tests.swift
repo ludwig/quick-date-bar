@@ -17,9 +17,10 @@ struct Tests {
         }
     }
 
-    static func main() {
+    static func main() async {
         DateFormatsTests.run()
         PasteboardBackupTests.run()
+        await MenuTests.run()
 
         if failures > 0 {
             print("\n\(failures) failure(s)")
