@@ -17,10 +17,13 @@ contents back if I copied by mistake.
 | Copy written date | `10 Sep 2026` | `⌘6` |
 | Copy current week | `2026-W37` (ISO 8601 week) | `⌘W` |
 | Copy new UUID | `3f2b8c1e-9a4d-4e7b-8f10-6c2d5a9e0b41` (random, lowercase) | `⌘U` |
-| Copy Evernote journal prefix | `2026-09-10: Thursday... ` | `⌘E` |
-| Copy Hugo front matter template | YAML block with the ISO timestamp | `⌘F` |
-| Launch at Login | toggles login item registration | |
+| Copy Evernote journal prefix* | `2026-09-10: Thursday... ` | `⌘E` |
+| Copy Hugo front matter template* | YAML block with the ISO timestamp | `⌘F` |
+| Settings… | | `⌘,` |
 | Quit | | `⌘Q` |
+
+\* Not in the menu until you add it in Settings, which is also where you remove
+the formats you don't use and turn on Launch at Login.
 
 **Global hotkey:** `⌃⌥⌘D` copies today's date from any app.
 
@@ -38,8 +41,8 @@ defaults write com.SixtyThreeBooks.SimpleMenuBarApp customFormats \
     -array-add '{ title = "Copy month"; format = "yyyy-MM"; key = "m"; }'
 ```
 
-They appear below the built-in items the next time the menu opens. To clear
-them:
+They appear below the built-in items the next time the menu opens, and Settings
+lists them too. To clear them:
 
 ```sh
 defaults delete com.SixtyThreeBooks.SimpleMenuBarApp customFormats
@@ -69,7 +72,7 @@ Requires Xcode and [just](https://github.com/casey/just).
 just build     # Release build into build/DerivedData
 just run       # build if needed, then launch from the build directory
 just install   # build if needed, ad-hoc sign, replace /Applications copy, relaunch
-just test      # checks for dates, Restore, the menu items and the check mark
+just test      # checks for dates, Restore, the menu and its choices, and the check mark
 just icon      # regenerate the app icon PNGs from scripts/make-icon.swift
 just release 1.0  # bump MARKETING_VERSION, commit, tag v1.0, build, zip, push, publish a GitHub release
 just clean
@@ -80,7 +83,10 @@ just clean
 
 ## Layout
 
-- `SimpleMenuBarApp/StatusBarController.swift`: menu items, hotkey, login item.
+- `SimpleMenuBarApp/StatusBarController.swift`: the menu, its icon and the hotkey.
+- `SimpleMenuBarApp/CopyEntry.swift`: everything the app can copy.
+- `SimpleMenuBarApp/MenuChoices.swift`: which of those the menu shows.
+- `SimpleMenuBarApp/SettingsWindow.swift`: the Settings window (SwiftUI).
 - `SimpleMenuBarApp/DateFormats.swift`: all date rendering (Foundation only, testable).
 - `SimpleMenuBarApp/PasteboardBackup.swift`: copy with snapshot, restore, privacy check.
 - `SimpleMenuBarApp/GlobalHotKey.swift`: Carbon `RegisterEventHotKey` wrapper.

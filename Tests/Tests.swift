@@ -20,6 +20,7 @@ struct Tests {
     static func main() async {
         DateFormatsTests.run()
         PasteboardBackupTests.run()
+        MenuChoicesTests.run()
         await MenuTests.run()
 
         if failures > 0 {

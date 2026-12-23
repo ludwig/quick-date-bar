@@ -7,17 +7,18 @@
 
 import Carbon.HIToolbox
 import Cocoa
-import ServiceManagement
 
 @MainActor
-class StatusBarController: NSObject, NSMenuDelegate {
+class StatusBarController: NSObject, NSMenuDelegate, NSWindowDelegate {
     private let statusItem: NSStatusItem
     private let menu = NSMenu()
+    private let choices = MenuChoices()
     private let pasteboard = PasteboardBackup()
     private let restoreItem: NSMenuItem
     private var entries: [CopyEntry] = []
     private var dateHotKey: GlobalHotKey?
     private var flash: Task<Void, Never>?
+    private var settings: NSWindow?
 
     override init() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -141,14 +142,8 @@ class StatusBarController: NSObject, NSMenuDelegate {
         menu.addItem(restoreItem)
         menu.addItem(.separator())
 
-        // Re-read defaults on every open so `defaults write` takes effect
-        // without relaunching.
-        let custom = CopyEntry.custom()
-        entries = CopyEntry.builtIn + custom
+        entries = choices.inMenu
         for (index, entry) in entries.enumerated() {
-            if index == CopyEntry.builtIn.count {
-                menu.addItem(.separator())
-            }
             let item = entry.menuItem(at: now, hotKeyActive: dateHotKey != nil)
             item.action = #selector(copyEntry(_:))
             item.target = self
@@ -156,15 +151,12 @@ class StatusBarController: NSObject, NSMenuDelegate {
             menu.addItem(item)
         }
 
-        menu.addItem(.separator())
-        let loginItem = NSMenuItem(
-            title: "Launch at Login",
-            action: #selector(toggleLaunchAtLogin),
-            keyEquivalent: ""
-        )
-        loginItem.target = self
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        menu.addItem(loginItem)
+        if !entries.isEmpty {
+            menu.addItem(.separator())
+        }
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
 
         let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
@@ -190,22 +182,19 @@ class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
-    @objc private func toggleLaunchAtLogin() {
-        let service = SMAppService.mainApp
-        do {
-            switch service.status {
-            case .enabled:
-                try service.unregister()
-            case .requiresApproval:
-                // Registered but blocked by the user; only System Settings
-                // can clear that.
-                SMAppService.openSystemSettingsLoginItems()
-            default:
-                try service.register()
-            }
-        } catch {
-            NSLog("Launch at Login change failed: %@", error.localizedDescription)
-        }
+    @objc private func openSettings() {
+        let window = settings ?? .settings(choices: choices)
+        window.delegate = self
+        settings = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        // macOS can decline to activate the app; the window shows anyway.
+        window.orderFrontRegardless()
+    }
+
+    /// Lets the window go, so its clock doesn't tick while it's closed.
+    func windowWillClose(_ notification: Notification) {
+        settings = nil
     }
 
     @objc private func quitApp() {
