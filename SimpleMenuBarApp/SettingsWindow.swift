@@ -70,10 +70,8 @@ struct SettingsView: View {
             }
             .lineLimit(1)
             Spacer()
-            if !entry.keyEquivalent.isEmpty {
-                Text("⌘\(entry.keyEquivalent.uppercased())")
-                    .foregroundStyle(.secondary)
-            }
+            Text(entry.keyLabel)
+                .foregroundStyle(.secondary)
         }
     }
 

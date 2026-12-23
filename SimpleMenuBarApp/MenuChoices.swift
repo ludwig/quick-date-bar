@@ -33,6 +33,6 @@ final class MenuChoices: ObservableObject {
     }
 
     private var changes: [String: Bool] {
-        defaults.dictionary(forKey: Self.key) as? [String: Bool] ?? [:]
+        defaults.dictionary(forKey: Self.key)?.compactMapValues { $0 as? Bool } ?? [:]
     }
 }

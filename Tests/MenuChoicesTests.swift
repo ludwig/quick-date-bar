@@ -26,6 +26,14 @@ enum MenuChoicesTests {
         relaunched.setInMenu(relaunched.available[0], true)
         expect(names(relaunched.available), "Hugo front matter template, Month", "and can be undone")
 
+        defaults.set(["week": false, "hugo": "yes"], forKey: "menuItems")
+        expect(names(relaunched.available), "Current week, Evernote journal prefix, Hugo front matter template", "a value that isn't a yes or no is skipped, not the rest")
+
+        defaults.set([["title": "Copy month", "format": "yyyy-MM"], ["title": "Copy month", "format": "MMMM", "key": "M"]], forKey: "customFormats")
+        relaunched.setInMenu(relaunched.inMenu.last!, false)
+        expect(relaunched.inMenu.last!.detail(at: Date(timeIntervalSince1970: 1_797_992_225)), "2026-12", "two formats can share a title")
+        expect((relaunched.library.prefix(1) + relaunched.library.suffix(2)).map(\.keyLabel).joined(separator: ","), "⌘1,,⇧⌘M", "key labels")
+
         for entry in relaunched.inMenu { relaunched.setInMenu(entry, false) }
         expect("\(relaunched.inMenu.count)", "0", "the menu can be emptied")
     }

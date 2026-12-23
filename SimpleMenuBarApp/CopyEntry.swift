@@ -27,6 +27,13 @@ struct CopyEntry: Identifiable {
         return name.prefix(1).uppercased() + name.dropFirst()
     }
 
+    /// Its key while the menu is open. A capital letter needs Shift.
+    var keyLabel: String {
+        guard !keyEquivalent.isEmpty else { return "" }
+        let shift = keyEquivalent == keyEquivalent.lowercased() ? "" : "⇧"
+        return "\(shift)⌘\(keyEquivalent.uppercased())"
+    }
+
     /// What it would copy at `date`, or its note.
     func detail(at date: Date) -> String {
         note ?? render(date)
@@ -103,7 +110,7 @@ struct CopyEntry: Identifiable {
             guard let format = dict["format"] as? String, !format.isEmpty else { return nil }
             let title = dict["title"] as? String ?? "Copy \(format)"
             let key = dict["key"] as? String ?? ""
-            return pattern("custom: \(title)", title, format, key: String(key.prefix(1)))
+            return pattern("custom: \(title) \(format)", title, format, key: String(key.prefix(1)))
         }
     }
 }
