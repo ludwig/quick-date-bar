@@ -14,10 +14,13 @@
 		A01E1D7129EC14A40008E519 /* DateFormats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7029EC14A40008E519 /* DateFormats.swift */; };
 		A01E1D7329EC14A40008E519 /* PasteboardBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */; };
 		A01E1D7529EC14A40008E519 /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7429EC14A40008E519 /* GlobalHotKey.swift */; };
+		A01E1D7B29EC14A40008E519 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7A29EC14A40008E519 /* SettingsWindow.swift */; };
+		A01E1D7929EC14A40008E519 /* MenuChoices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7829EC14A40008E519 /* MenuChoices.swift */; };
+		A01E1D7729EC14A40008E519 /* CopyEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01E1D7629EC14A40008E519 /* CopyEntry.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A01E1D5229EC13F50008E519 /* SimpleMenuBarApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SimpleMenuBarApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A01E1D5229EC13F50008E519 /* Quick Date Bar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Quick Date Bar.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A01E1D5529EC13F50008E519 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A01E1D5929EC13F60008E519 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A01E1D5E29EC13F60008E519 /* SimpleMenuBarApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SimpleMenuBarApp.entitlements; sourceTree = "<group>"; };
@@ -26,6 +29,9 @@
 		A01E1D7029EC14A40008E519 /* DateFormats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateFormats.swift; sourceTree = "<group>"; };
 		A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardBackup.swift; sourceTree = "<group>"; };
 		A01E1D7429EC14A40008E519 /* GlobalHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalHotKey.swift; sourceTree = "<group>"; };
+		A01E1D7A29EC14A40008E519 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
+		A01E1D7829EC14A40008E519 /* MenuChoices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuChoices.swift; sourceTree = "<group>"; };
+		A01E1D7629EC14A40008E519 /* CopyEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyEntry.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,7 +56,7 @@
 		A01E1D5329EC13F50008E519 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A01E1D5229EC13F50008E519 /* SimpleMenuBarApp.app */,
+				A01E1D5229EC13F50008E519 /* Quick Date Bar.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -66,6 +72,9 @@
 				A01E1D7029EC14A40008E519 /* DateFormats.swift */,
 				A01E1D7229EC14A40008E519 /* PasteboardBackup.swift */,
 				A01E1D7429EC14A40008E519 /* GlobalHotKey.swift */,
+				A01E1D7A29EC14A40008E519 /* SettingsWindow.swift */,
+				A01E1D7829EC14A40008E519 /* MenuChoices.swift */,
+				A01E1D7629EC14A40008E519 /* CopyEntry.swift */,
 			);
 			path = SimpleMenuBarApp;
 			sourceTree = "<group>";
@@ -87,7 +96,7 @@
 			);
 			name = SimpleMenuBarApp;
 			productName = SimpleMenuBarApp;
-			productReference = A01E1D5229EC13F50008E519 /* SimpleMenuBarApp.app */;
+			productReference = A01E1D5229EC13F50008E519 /* Quick Date Bar.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -143,6 +152,9 @@
 				A01E1D7129EC14A40008E519 /* DateFormats.swift in Sources */,
 				A01E1D7329EC14A40008E519 /* PasteboardBackup.swift in Sources */,
 				A01E1D7529EC14A40008E519 /* GlobalHotKey.swift in Sources */,
+				A01E1D7B29EC14A40008E519 /* SettingsWindow.swift in Sources */,
+				A01E1D7929EC14A40008E519 /* MenuChoices.swift in Sources */,
+				A01E1D7729EC14A40008E519 /* CopyEntry.swift in Sources */,
 				A01E1D6A29EC1B5B0008E519 /* main.swift in Sources */,
 				A01E1D5629EC13F50008E519 /* AppDelegate.swift in Sources */,
 			);
@@ -285,9 +297,9 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.SixtyThreeBooks.SimpleMenuBarApp;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Quick Date Bar";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -312,9 +324,9 @@
 				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.SixtyThreeBooks.SimpleMenuBarApp;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Quick Date Bar";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};

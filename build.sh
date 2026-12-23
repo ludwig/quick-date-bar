@@ -22,4 +22,4 @@ xcodebuild \
 
 echo
 echo "Build output:"
-echo "$derived_data_path/Build/Products/$configuration/$scheme.app"
+echo "$derived_data_path/Build/Products/$configuration/Quick Date Bar.app"

@@ -1,21 +1,9 @@
-// Boundary-date checks for DateFormats, compiled with plain swiftc.
-// Run with `just test`.
+// Boundary-date checks for DateFormats.
 
 import Foundation
 
-@main
-struct DateFormatsTests {
-    static var failures = 0
-
-    static func expect(_ actual: String, _ expected: String, _ label: String) {
-        if actual == expected {
-            print("  ok   \(label): \(actual)")
-        } else {
-            failures += 1
-            print("  FAIL \(label): got \(actual), expected \(expected)")
-        }
-    }
-
+@MainActor
+enum DateFormatsTests {
     static func localDate(_ year: Int, _ month: Int, _ day: Int,
                           _ hour: Int = 12, _ minute: Int = 0, _ second: Int = 0) -> Date {
         var calendar = Calendar(identifier: .gregorian)
@@ -25,7 +13,9 @@ struct DateFormatsTests {
         ))!
     }
 
-    static func main() {
+    static func run() {
+        let expect = Tests.expect
+
         print("ISO 8601 weeks")
         let weeks: [(Int, Int, Int, String)] = [
             (2025, 12, 28, "2025-W52"), // Sunday, still last week of 2025
@@ -50,6 +40,8 @@ struct DateFormatsTests {
         let journal = DateFormats.string(DateFormats.journalPrefix, from: sample)
         expect(String(journal.prefix(12)), "2026-09-10: ", "journal prefix start")
         expect(String(journal.suffix(4)), "... ", "journal prefix end")
+        expect(DateFormats.string(DateFormats.written, from: sample), "10 Sep 2026", "written date")
+        expect(DateFormats.string(DateFormats.written, from: localDate(2026, 12, 8)), "8 Dec 2026", "written date, one digit")
 
         print("ISO 8601 timestamp")
         let iso = DateFormats.iso8601(from: sample)
@@ -61,15 +53,20 @@ struct DateFormatsTests {
         expect(hugo.contains("date: \(iso)") ? "contains iso date" : hugo, "contains iso date", "hugo date line")
         expect(hugo.hasPrefix("---\n") && hugo.hasSuffix("\n---") ? "fenced" : hugo, "fenced", "hugo fences")
 
-        print("Formatter cache")
-        expect(DateFormats.formatter(for: DateFormats.date) === DateFormats.formatter(for: DateFormats.date) ? "same" : "different", "same", "cached instance")
-        DateFormats.resetCache()
-        expect(DateFormats.string(DateFormats.date, from: sample), "2026-09-10", "works after reset")
-
-        if failures > 0 {
-            print("\n\(failures) failure(s)")
-            exit(1)
+        print("Time zone change while the app runs")
+        let instant = Date(timeIntervalSince1970: 1_798_056_000) // 2026-12-23T20:00:00Z
+        let zones = [
+            ("America/Los_Angeles", "2026-12-23", "2026-12-23T12:00:00-08:00"),
+            ("Asia/Tokyo", "2026-12-24", "2026-12-24T05:00:00+09:00"),
+            ("GMT", "2026-12-23", "2026-12-23T20:00:00Z"),
+        ]
+        for (zone, date, timestamp) in zones {
+            setenv("TZ", zone, 1)
+            NSTimeZone.resetSystemTimeZone()
+            expect(DateFormats.string(DateFormats.date, from: instant), date, "\(zone) date")
+            expect(DateFormats.iso8601(from: instant), timestamp, "\(zone) timestamp")
         }
-        print("\nAll checks passed")
+        unsetenv("TZ")
+        NSTimeZone.resetSystemTimeZone()
     }
 }

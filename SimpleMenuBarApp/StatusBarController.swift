@@ -7,79 +7,18 @@
 
 import Carbon.HIToolbox
 import Cocoa
-import ServiceManagement
 
-/// One copyable menu item: how to title it and what to put on the pasteboard.
-struct CopyEntry {
-    let title: (Date) -> String
-    let render: (Date) -> String
-    let keyEquivalent: String
-
-    /// A plain pattern whose live value is shown in the title.
-    static func pattern(_ title: String, _ pattern: String, key: String) -> CopyEntry {
-        CopyEntry(
-            title: { "\(title) (\(DateFormats.string(pattern, from: $0)))" },
-            render: { DateFormats.string(pattern, from: $0) },
-            keyEquivalent: key
-        )
-    }
-
-    static let todaysDate = pattern("Copy today's date", DateFormats.date, key: "1")
-
-    static let builtIn: [CopyEntry] = [
-        todaysDate,
-        CopyEntry(
-            title: { _ in "Copy now in ISO8601 format" },
-            render: { DateFormats.iso8601(from: $0) },
-            keyEquivalent: "2"
-        ),
-        CopyEntry(
-            title: { _ in "Copy now as filename string" },
-            render: { DateFormats.string(DateFormats.filename, from: $0) },
-            keyEquivalent: "3"
-        ),
-        pattern("Copy current week", DateFormats.week, key: "w"),
-        CopyEntry(
-            title: { _ in "Copy Evernote journal prefix" },
-            render: { DateFormats.string(DateFormats.journalPrefix, from: $0) },
-            keyEquivalent: "e"
-        ),
-        CopyEntry(
-            title: { _ in "Copy Hugo front matter template" },
-            render: { DateFormats.hugoFrontMatter(from: $0) },
-            keyEquivalent: "f"
-        ),
-        CopyEntry(
-            title: { _ in "Copy new UUID" },
-            render: { _ in UUID().uuidString.lowercased() },
-            keyEquivalent: "u"
-        ),
-    ]
-
-    /// User-defined patterns from the `customFormats` default: an array of
-    /// dictionaries with `format` (DateFormatter pattern), optional `title`,
-    /// and optional single-character `key`. Example:
-    ///
-    ///     defaults write com.SixtyThreeBooks.SimpleMenuBarApp customFormats \
-    ///         -array-add '{ title = "Copy month"; format = "yyyy-MM"; key = "m"; }'
-    static func custom(from defaults: UserDefaults = .standard) -> [CopyEntry] {
-        let raw = defaults.array(forKey: "customFormats") as? [[String: Any]] ?? []
-        return raw.compactMap { dict in
-            guard let format = dict["format"] as? String, !format.isEmpty else { return nil }
-            let title = dict["title"] as? String ?? "Copy \(format)"
-            let key = dict["key"] as? String ?? ""
-            return pattern(title, format, key: String(key.prefix(1)))
-        }
-    }
-}
-
-class StatusBarController: NSObject, NSMenuDelegate {
+@MainActor
+class StatusBarController: NSObject, NSMenuDelegate, NSWindowDelegate {
     private let statusItem: NSStatusItem
     private let menu = NSMenu()
+    private let choices = MenuChoices()
     private let pasteboard = PasteboardBackup()
     private let restoreItem: NSMenuItem
     private var entries: [CopyEntry] = []
     private var dateHotKey: GlobalHotKey?
+    private var flash: Task<Void, Never>?
+    private var settings: NSWindow?
 
     override init() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -94,14 +33,7 @@ class StatusBarController: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
-        statusItem.button?.image = Self.menuBarIcon()
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(timeZoneDidChange),
-            name: .NSSystemTimeZoneDidChange,
-            object: nil
-        )
+        statusItem.button?.image = Self.icon
 
         // ⌃⌥⌘D copies today's date from any app.
         dateHotKey = GlobalHotKey(
@@ -120,7 +52,7 @@ class StatusBarController: NSObject, NSMenuDelegate {
     /// A solid calendar with a star cut out. As a template image the menu bar
     /// tints it dark or light to match its appearance, and the cutouts show
     /// the bar through, so it reads heavier than the outline SF Symbol.
-    private static func menuBarIcon() -> NSImage {
+    static let icon: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
             guard let context = NSGraphicsContext.current else { return false }
             NSColor.black.setFill()
@@ -150,50 +82,81 @@ class StatusBarController: NSObject, NSMenuDelegate {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Quick Date"
+        image.accessibilityDescription = "Quick Date Bar"
         return image
+    }()
+
+    /// Stands in for the calendar after a copy, at the same size so nothing in
+    /// the menu bar moves.
+    static let checkIcon: NSImage = {
+        let image = NSImage(size: icon.size, flipped: false) { _ in
+            let check = NSBezierPath()
+            check.move(to: NSPoint(x: 3.5, y: 8.4))
+            check.line(to: NSPoint(x: 7.4, y: 4.6))
+            check.line(to: NSPoint(x: 14.6, y: 13))
+            check.lineWidth = 2.4
+            check.lineCapStyle = .round
+            check.lineJoinStyle = .round
+            NSColor.black.setStroke()
+            check.stroke()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = "Copied"
+        return image
+    }()
+
+    /// Shows the check mark on `button`, then the calendar again. Cancels
+    /// `previous`, which would take the check mark down too soon.
+    static func flash(
+        _ button: NSButton,
+        replacing previous: Task<Void, Never>?,
+        for duration: Duration = .seconds(0.9)
+    ) -> Task<Void, Never> {
+        previous?.cancel()
+        button.image = checkIcon
+        return Task {
+            try? await Task.sleep(for: duration)
+            if !Task.isCancelled {
+                button.image = icon
+            }
+        }
+    }
+
+    /// The only sign the hotkey gives that it worked.
+    private func showCheckMark() {
+        guard let button = statusItem.button else { return }
+        flash = Self.flash(button, replacing: flash)
     }
 
     // MARK: - Menu
 
-    /// Rebuilds every item right before the menu is shown, so titles carry
-    /// the current date.
+    /// Rebuilds every item right before the menu is shown, so each one shows
+    /// what it would copy now.
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let now = Date()
 
         restoreItem.isEnabled = pasteboard.hasBackup
-        restoreItem.toolTip = PasteboardBackup.isReadAllowed ? nil : PasteboardBackup.accessHint
+        restoreItem.toolTip = pasteboard.isReadAllowed ? nil : PasteboardBackup.accessHint
         menu.addItem(restoreItem)
         menu.addItem(.separator())
 
-        // Re-read defaults on every open so `defaults write` takes effect
-        // without relaunching.
-        let custom = CopyEntry.custom()
-        entries = CopyEntry.builtIn + custom
+        entries = choices.inMenu
         for (index, entry) in entries.enumerated() {
-            if index == CopyEntry.builtIn.count {
-                menu.addItem(.separator())
-            }
-            let item = NSMenuItem(
-                title: entry.title(now),
-                action: #selector(copyEntry(_:)),
-                keyEquivalent: entry.keyEquivalent
-            )
+            let item = entry.menuItem(at: now, hotKeyActive: dateHotKey != nil)
+            item.action = #selector(copyEntry(_:))
             item.target = self
             item.tag = index
             menu.addItem(item)
         }
 
-        menu.addItem(.separator())
-        let loginItem = NSMenuItem(
-            title: "Launch at Login",
-            action: #selector(toggleLaunchAtLogin),
-            keyEquivalent: ""
-        )
-        loginItem.target = self
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        menu.addItem(loginItem)
+        if !entries.isEmpty {
+            menu.addItem(.separator())
+        }
+        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
 
         let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
@@ -208,33 +171,30 @@ class StatusBarController: NSObject, NSMenuDelegate {
     }
 
     private func copy(_ entry: CopyEntry) {
-        pasteboard.copy(entry.render(Date()))
-    }
-
-    @objc private func restoreOldPasteboardItem() {
-        pasteboard.restore()
-    }
-
-    @objc private func toggleLaunchAtLogin() {
-        let service = SMAppService.mainApp
-        do {
-            switch service.status {
-            case .enabled:
-                try service.unregister()
-            case .requiresApproval:
-                // Registered but blocked by the user; only System Settings
-                // can clear that.
-                SMAppService.openSystemSettingsLoginItems()
-            default:
-                try service.register()
-            }
-        } catch {
-            NSLog("Launch at Login change failed: %@", error.localizedDescription)
+        if pasteboard.copy(entry.render(Date())) {
+            showCheckMark()
         }
     }
 
-    @objc private func timeZoneDidChange() {
-        DateFormats.resetCache()
+    @objc private func restoreOldPasteboardItem() {
+        if pasteboard.restore() {
+            showCheckMark()
+        }
+    }
+
+    @objc private func openSettings() {
+        let window = settings ?? .settings(choices: choices)
+        window.delegate = self
+        settings = window
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        // macOS can decline to activate the app; the window shows anyway.
+        window.orderFrontRegardless()
+    }
+
+    /// Lets the window go, so its clock doesn't tick while it's closed.
+    func windowWillClose(_ notification: Notification) {
+        settings = nil
     }
 
     @objc private func quitApp() {
