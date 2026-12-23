@@ -19,6 +19,7 @@ struct Tests {
 
     static func main() {
         DateFormatsTests.run()
+        PasteboardBackupTests.run()
 
         if failures > 0 {
             print("\n\(failures) failure(s)")

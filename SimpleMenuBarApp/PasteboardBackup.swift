@@ -5,13 +5,21 @@
 
 import Cocoa
 
-/// Writes strings to the general pasteboard while keeping a copy of whatever
-/// was there before, so the user can undo an accidental copy.
+/// Writes strings to the pasteboard while keeping whatever the user had there,
+/// so an accidental copy can be undone.
 final class PasteboardBackup {
-    private var savedItem: NSPasteboardItem?
+    private let pasteboard: NSPasteboard
+    private var savedItems: [NSPasteboardItem] = []
+    /// The pasteboard's change count right after this app last wrote to it.
+    private var ownChangeCount: Int?
+
+    /// Tests pass a private pasteboard, so they never touch the clipboard.
+    init(pasteboard: NSPasteboard = .general) {
+        self.pasteboard = pasteboard
+    }
 
     var hasBackup: Bool {
-        savedItem != nil
+        !savedItems.isEmpty
     }
 
     /// Whether reading the general pasteboard is allowed without an alert.
@@ -24,9 +32,9 @@ final class PasteboardBackup {
     /// settings pane after it has triggered the alert. Under `.ask` every read
     /// would prompt again, so the snapshot is skipped until the user picks
     /// Always Allow.
-    static var isReadAllowed: Bool {
+    var isReadAllowed: Bool {
         guard #available(macOS 15.4, *) else { return true }
-        switch NSPasteboard.general.accessBehavior {
+        switch pasteboard.accessBehavior {
         case .default, .alwaysAllow:
             return true
         case .ask, .alwaysDeny:
@@ -42,38 +50,32 @@ final class PasteboardBackup {
         + "System Settings › Privacy & Security › Paste from Other Apps."
 
     func copy(_ string: String) {
-        if Self.isReadAllowed {
-            save()
-        } else {
-            savedItem = nil
+        // An unchanged count means the pasteboard still holds this app's own
+        // text, so what the user had is already saved.
+        if pasteboard.changeCount != ownChangeCount {
+            savedItems = isReadAllowed ? snapshot() : []
         }
-        let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(string, forType: .string)
+        ownChangeCount = pasteboard.changeCount
     }
 
     func restore() {
-        let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        if let savedItem {
-            pasteboard.writeObjects([savedItem])
-        }
-        savedItem = nil
+        pasteboard.writeObjects(savedItems)
+        savedItems = []
     }
 
-    /// Snapshots the first pasteboard item with all of its representations.
-    /// Multi-item contents (e.g. several dragged files) only keep the first.
-    private func save() {
-        guard let oldItem = NSPasteboard.general.pasteboardItems?.first else {
-            savedItem = nil
-            return
-        }
-        let copy = NSPasteboardItem()
-        for type in oldItem.types {
-            if let data = oldItem.data(forType: type) {
-                copy.setData(data, forType: type)
+    /// Copies every pasteboard item with all of its representations.
+    private func snapshot() -> [NSPasteboardItem] {
+        (pasteboard.pasteboardItems ?? []).map { item in
+            let copy = NSPasteboardItem()
+            for type in item.types {
+                if let data = item.data(forType: type) {
+                    copy.setData(data, forType: type)
+                }
             }
+            return copy
         }
-        savedItem = copy
     }
 }
