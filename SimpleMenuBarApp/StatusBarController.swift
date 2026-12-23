@@ -82,7 +82,7 @@ class StatusBarController: NSObject, NSMenuDelegate, NSWindowDelegate {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Quick Date"
+        image.accessibilityDescription = "Quick Date Bar"
         return image
     }()
 

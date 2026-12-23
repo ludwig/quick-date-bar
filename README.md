@@ -1,4 +1,4 @@
-# SimpleMenuBarApp
+# Quick Date Bar
 
 A tiny macOS menu bar utility that copies the current date or time to the
 clipboard in the formats I reach for most, and can put the previous clipboard
@@ -82,6 +82,9 @@ just clean
 `CONFIGURATION`, `DERIVED_DATA_PATH`, and `CODE_SIGNING_ALLOWED` overrides.
 
 ## Layout
+
+The source folder, the Xcode project and the bundle ID keep the app's first name,
+SimpleMenuBarApp. Changing the ID would lose everyone's settings.
 
 - `SimpleMenuBarApp/StatusBarController.swift`: the menu, its icon and the hotkey.
 - `SimpleMenuBarApp/CopyEntry.swift`: everything the app can copy.

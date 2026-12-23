@@ -47,7 +47,7 @@ class PasteboardBackup {
 
     /// Where the user can grant access when `isReadAllowed` is false.
     static let accessHint =
-        "Restore is unavailable until SimpleMenuBarApp is allowed under "
+        "Restore is unavailable until Quick Date Bar is allowed under "
         + "System Settings › Privacy & Security › Paste from Other Apps."
 
     /// Returns whether the string is on the pasteboard.
