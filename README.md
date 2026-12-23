@@ -28,7 +28,11 @@ the formats you don't use, make your own, and turn on Launch at Login.
 **Global hotkey:** `⌃⌥⌘D` copies today's date from any app.
 
 Each item shows what it would copy under its title (in brackets before macOS
-14.4). After a copy, the menu bar icon turns into a check mark for a moment.
+14.4).
+
+The menu bar icon is black where macOS draws the other icons white, and white
+where it draws them black, so it's quick to find. After a copy it turns into a
+check mark for a moment.
 
 ### Your own formats
 

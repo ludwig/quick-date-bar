@@ -1,5 +1,5 @@
-// Checks for the menu's items and the icon's check mark. Nothing here adds an
-// icon to the menu bar or registers the hotkey.
+// Checks for the menu's items, the icon and its check mark. Nothing here adds
+// an icon to the menu bar or registers the hotkey.
 
 import AppKit
 
@@ -7,6 +7,7 @@ import AppKit
 enum MenuTests {
     static func run() async {
         items()
+        icon()
         await checkMark()
     }
 
@@ -48,6 +49,28 @@ enum MenuTests {
 
         let saved: [Any] = [["title": "Copy month", "format": "yyyy-MM", "key": "m"], ["format": "yyyy"], ["title": "no format"]]
         expect(saved.compactMap(CopyEntry.custom).map { describe($0) }.joined(separator: "; "), "Copy month [m] 2026-12; Copy yyyy [] 2026", "custom formats")
+    }
+
+    private static func icon() {
+        /// The colors of the calendar and its star in a menu bar like this.
+        func colors(_ bar: NSAppearance.Name) -> String {
+            let button = NSButton(image: StatusBarController.icon, target: nil, action: nil)
+            button.isBordered = false
+            button.frame.size = StatusBarController.icon.size
+            button.appearance = NSAppearance(named: bar)
+            let bitmap = button.bitmapImageRepForCachingDisplay(in: button.bounds)!
+            button.cacheDisplay(in: button.bounds, to: bitmap)
+            let scale = bitmap.pixelsWide / Int(button.bounds.width)
+            // Counted from the top left.
+            return [(3, 14), (9, 12)].map { x, y in
+                let color = bitmap.colorAt(x: x * scale, y: y * scale)!
+                return color.alphaComponent < 0.5 ? "clear" : color.brightnessComponent < 0.5 ? "black" : "white"
+            }.joined(separator: ", star ")
+        }
+
+        print("Menu bar icon")
+        Tests.expect(colors(.vibrantDark), "black, star white", "where the other icons are white")
+        Tests.expect(colors(.vibrantLight), "white, star black", "where they are black")
     }
 
     private static func checkMark() async {
