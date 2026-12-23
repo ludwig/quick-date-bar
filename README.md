@@ -8,7 +8,7 @@ contents back if I copied by mistake.
 
 | Item | Copies | Key while the menu is open |
 |---|---|---|
-| Restore Old Pasteboard | whatever was on the clipboard before the last copy | `⌘0` |
+| Restore Old Pasteboard | what you had on the clipboard before the app copied over it | `⌘0` |
 | Copy today's date | `2026-09-10` | `⌘1` |
 | Copy now in ISO8601 format | `2026-09-10T00:15:30-07:00` | `⌘2` |
 | Copy now as filename string | `2026_09_10__00_15_30` | `⌘3` |
