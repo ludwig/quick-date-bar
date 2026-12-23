@@ -18,29 +18,33 @@ enum MenuTests {
             unsetenv("TZ")
             NSTimeZone.resetSystemTimeZone()
         }
-        let noon = Date(timeIntervalSince1970: 1_798_056_000) // 2026-12-23T12:00:00-08:00
+        // An evening when the UTC date is already the next day.
+        let evening = Date(timeIntervalSince1970: 1_797_992_225) // 2026-12-22T18:17:05-08:00
         func describe(_ entry: CopyEntry, hotKeyActive: Bool = true) -> String {
-            let item = entry.menuItem(at: noon, hotKeyActive: hotKeyActive)
+            let item = entry.menuItem(at: evening, hotKeyActive: hotKeyActive)
             guard #available(macOS 14.4, *) else { return item.title }
             return "\(item.title) [\(item.keyEquivalent)] \(item.subtitle ?? "none")"
         }
 
         print("Menu items")
         let menu = [
-            "Copy today's date [1] 2026-12-23, or ⌃⌥⌘D from any app",
-            "Copy now in ISO8601 format [2] 2026-12-23T12:00:00-08:00",
-            "Copy now as filename string [3] 2026_12_23__12_00_00",
+            "Copy today's date [1] 2026-12-22, or ⌃⌥⌘D from any app",
+            "Copy now in ISO8601 format [2] 2026-12-22T18:17:05-08:00",
+            "Copy now as filename string [3] 2026_12_22__18_17_05",
+            "Copy UTC date and time [4] 2026-12-23 02:17Z",
+            "Copy UTC time [5] 02:17Z",
+            "Copy written date [6] 22 Dec 2026",
             "Copy current week [w] 2026-W52",
-            "Copy Evernote journal prefix [e] 2026-12-23: Wednesday... ",
-            "Copy Hugo front matter template [f] six lines, dated now",
             "Copy new UUID [u] a new random one each time",
+            "Copy Evernote journal prefix [e] 2026-12-22: Tuesday... ",
+            "Copy Hugo front matter template [f] six lines, dated now",
         ]
         expect("\(CopyEntry.builtIn.count)", "\(menu.count)", "number of built-in items")
         for (entry, expected) in zip(CopyEntry.builtIn, menu) {
             expect(describe(entry), expected, entry.title)
         }
-        expect(describe(.todaysDate, hotKeyActive: false), "Copy today's date [1] 2026-12-23", "no hotkey hint when it isn't registered")
-        expect("\(DateFormats.hugoFrontMatter(from: noon).split(separator: "\n").count)", "6", "Hugo template's line count")
+        expect(describe(.todaysDate, hotKeyActive: false), "Copy today's date [1] 2026-12-22", "no hotkey hint when it isn't registered")
+        expect("\(DateFormats.hugoFrontMatter(from: evening).split(separator: "\n").count)", "6", "Hugo template's line count")
 
         // Registered defaults stay in memory, so a run leaves no file behind.
         let defaults = UserDefaults.standard

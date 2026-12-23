@@ -18,8 +18,10 @@ struct CopyEntry {
     var hotKey: String?
 
     /// An item whose text comes from a DateFormatter pattern.
-    static func pattern(_ title: String, _ pattern: String, key: String) -> CopyEntry {
-        CopyEntry(title: title, keyEquivalent: key, render: { DateFormats.string(pattern, from: $0) })
+    static func pattern(_ title: String, _ pattern: String, key: String, utc: Bool = false) -> CopyEntry {
+        CopyEntry(title: title, keyEquivalent: key, render: {
+            DateFormats.string(pattern, from: $0, in: utc ? .gmt : .current)
+        })
     }
 
     static let todaysDate = CopyEntry(
@@ -33,19 +35,22 @@ struct CopyEntry {
         todaysDate,
         CopyEntry(title: "Copy now in ISO8601 format", keyEquivalent: "2", render: DateFormats.iso8601),
         pattern("Copy now as filename string", DateFormats.filename, key: "3"),
+        pattern("Copy UTC date and time", DateFormats.utcDateTime, key: "4", utc: true),
+        pattern("Copy UTC time", DateFormats.utcTime, key: "5", utc: true),
+        pattern("Copy written date", DateFormats.written, key: "6"),
         pattern("Copy current week", DateFormats.week, key: "w"),
+        CopyEntry(
+            title: "Copy new UUID",
+            keyEquivalent: "u",
+            render: { _ in UUID().uuidString.lowercased() },
+            note: "a new random one each time"
+        ),
         pattern("Copy Evernote journal prefix", DateFormats.journalPrefix, key: "e"),
         CopyEntry(
             title: "Copy Hugo front matter template",
             keyEquivalent: "f",
             render: DateFormats.hugoFrontMatter,
             note: "six lines, dated now"
-        ),
-        CopyEntry(
-            title: "Copy new UUID",
-            keyEquivalent: "u",
-            render: { _ in UUID().uuidString.lowercased() },
-            note: "a new random one each time"
         ),
     ]
 

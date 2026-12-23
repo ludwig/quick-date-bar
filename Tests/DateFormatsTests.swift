@@ -40,6 +40,8 @@ enum DateFormatsTests {
         let journal = DateFormats.string(DateFormats.journalPrefix, from: sample)
         expect(String(journal.prefix(12)), "2026-09-10: ", "journal prefix start")
         expect(String(journal.suffix(4)), "... ", "journal prefix end")
+        expect(DateFormats.string(DateFormats.written, from: sample), "10 Sep 2026", "written date")
+        expect(DateFormats.string(DateFormats.written, from: localDate(2026, 12, 8)), "8 Dec 2026", "written date, one digit")
 
         print("ISO 8601 timestamp")
         let iso = DateFormats.iso8601(from: sample)

@@ -12,10 +12,13 @@ contents back if I copied by mistake.
 | Copy today's date | `2026-09-10` | `⌘1` |
 | Copy now in ISO8601 format | `2026-09-10T00:15:30-07:00` | `⌘2` |
 | Copy now as filename string | `2026_09_10__00_15_30` | `⌘3` |
+| Copy UTC date and time | `2026-09-10 07:15Z` | `⌘4` |
+| Copy UTC time | `07:15Z` | `⌘5` |
+| Copy written date | `10 Sep 2026` | `⌘6` |
 | Copy current week | `2026-W37` (ISO 8601 week) | `⌘W` |
+| Copy new UUID | `3f2b8c1e-9a4d-4e7b-8f10-6c2d5a9e0b41` (random, lowercase) | `⌘U` |
 | Copy Evernote journal prefix | `2026-09-10: Thursday... ` | `⌘E` |
 | Copy Hugo front matter template | YAML block with the ISO timestamp | `⌘F` |
-| Copy new UUID | `3f2b8c1e-9a4d-4e7b-8f10-6c2d5a9e0b41` (random, lowercase) | `⌘U` |
 | Launch at Login | toggles login item registration | |
 | Quit | | `⌘Q` |
 
