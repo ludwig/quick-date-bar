@@ -46,10 +46,8 @@ enum MenuTests {
         expect(describe(.todaysDate, hotKeyActive: false), "Copy today's date [1] 2026-12-22", "no hotkey hint when it isn't registered")
         expect("\(DateFormats.hugoFrontMatter(from: evening).split(separator: "\n").count)", "6", "Hugo template's line count")
 
-        // Registered defaults stay in memory, so a run leaves no file behind.
-        let defaults = UserDefaults.standard
-        defaults.register(defaults: ["customFormats": [["title": "Copy month", "format": "yyyy-MM", "key": "m"], ["format": "yyyy"], ["title": "no format"]]])
-        expect(CopyEntry.custom(from: defaults).map { describe($0) }.joined(separator: "; "), "Copy month [m] 2026-12; Copy yyyy [] 2026", "custom formats")
+        let saved: [Any] = [["title": "Copy month", "format": "yyyy-MM", "key": "m"], ["format": "yyyy"], ["title": "no format"]]
+        expect(saved.compactMap(CopyEntry.custom).map { describe($0) }.joined(separator: "; "), "Copy month [m] 2026-12; Copy yyyy [] 2026", "custom formats")
     }
 
     private static func checkMark() async {

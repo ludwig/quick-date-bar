@@ -23,30 +23,29 @@ contents back if I copied by mistake.
 | Quit | | `⌘Q` |
 
 \* Not in the menu until you add it in Settings, which is also where you remove
-the formats you don't use and turn on Launch at Login.
+the formats you don't use, make your own, and turn on Launch at Login.
 
 **Global hotkey:** `⌃⌥⌘D` copies today's date from any app.
 
 Each item shows what it would copy under its title (in brackets before macOS
 14.4). After a copy, the menu bar icon turns into a check mark for a moment.
 
-### Custom formats
+### Your own formats
 
-Extra items can be added without touching the source. Each entry needs a
+**New format…** in Settings makes one. Type a
 [DateFormatter pattern](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns)
-and may set a title and a single-character key equivalent:
+such as `yyyy-MM`, or build it from the buttons under the field, and see what it
+copies as you go. It can use UTC, and have a name and a key. Only keys no other
+format has are listed. The trash icon next to a format of yours deletes it.
+
+The Terminal can add one too. Only `format` is needed, and `utc = 1;` makes it UTC:
 
 ```sh
 defaults write com.SixtyThreeBooks.SimpleMenuBarApp customFormats \
     -array-add '{ title = "Copy month"; format = "yyyy-MM"; key = "m"; }'
 ```
 
-They appear below the built-in items the next time the menu opens, and Settings
-lists them too. To clear them:
-
-```sh
-defaults delete com.SixtyThreeBooks.SimpleMenuBarApp customFormats
-```
+It's in the menu the next time you open it, below the built-in formats.
 
 Patterns use the ISO 8601 calendar, so `ww` and `YYYY` give ISO week numbers
 and the week-based year.
@@ -72,7 +71,7 @@ Requires Xcode and [just](https://github.com/casey/just).
 just build     # Release build into build/DerivedData
 just run       # build if needed, then launch from the build directory
 just install   # build if needed, ad-hoc sign, replace /Applications copy, relaunch
-just test      # checks for dates, Restore, the menu and its choices, and the check mark
+just test      # checks for dates, Restore, the menu, its choices and your own formats, and the check mark
 just icon      # regenerate the app icon PNGs from scripts/make-icon.swift
 just release 1.0  # bump MARKETING_VERSION, commit, tag v1.0, build, zip, push, publish a GitHub release
 just clean
@@ -88,8 +87,9 @@ SimpleMenuBarApp. Changing the ID would lose everyone's settings.
 
 - `SimpleMenuBarApp/StatusBarController.swift`: the menu, its icon and the hotkey.
 - `SimpleMenuBarApp/CopyEntry.swift`: everything the app can copy.
-- `SimpleMenuBarApp/MenuChoices.swift`: which of those the menu shows.
+- `SimpleMenuBarApp/MenuChoices.swift`: which of those the menu shows, and the formats you made.
 - `SimpleMenuBarApp/SettingsWindow.swift`: the Settings window (SwiftUI).
+- `SimpleMenuBarApp/FormatSheet.swift`: its sheet for making a format.
 - `SimpleMenuBarApp/DateFormats.swift`: all date rendering (Foundation only, testable).
 - `SimpleMenuBarApp/PasteboardBackup.swift`: copy with snapshot, restore, privacy check.
 - `SimpleMenuBarApp/GlobalHotKey.swift`: Carbon `RegisterEventHotKey` wrapper.

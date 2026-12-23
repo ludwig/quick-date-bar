@@ -16,13 +16,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// A menu bar app shows no main menu, but its keys still work: ⌘W closes
-    /// the Settings window.
+    /// the Settings window, and the rest edit its text fields.
     private static func mainMenu() -> NSMenu {
-        let file = NSMenu()
-        file.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let menu = NSMenu()
-        menu.addItem(withTitle: "File", action: nil, keyEquivalent: "").submenu = file
+        func add(_ title: String, _ items: [(title: String, action: Selector, key: String)]) {
+            let submenu = NSMenu(title: title)
+            for item in items {
+                submenu.addItem(withTitle: item.title, action: item.action, keyEquivalent: item.key)
+            }
+            menu.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = submenu
+        }
+        add("File", [("Close", #selector(NSWindow.performClose(_:)), "w")])
+        add("Edit", [
+            ("Undo", Selector(("undo:")), "z"),
+            ("Redo", Selector(("redo:")), "Z"),
+            ("Cut", #selector(NSText.cut(_:)), "x"),
+            ("Copy", #selector(NSText.copy(_:)), "c"),
+            ("Paste", #selector(NSText.paste(_:)), "v"),
+            ("Select All", #selector(NSText.selectAll(_:)), "a"),
+        ])
         return menu
     }
 }
-
