@@ -49,39 +49,42 @@ class StatusBarController: NSObject, NSMenuDelegate, NSWindowDelegate {
 
     // MARK: - Icon
 
-    /// A solid calendar with a star cut out. As a template image the menu bar
-    /// tints it dark or light to match its appearance, and the cutouts show
-    /// the bar through, so it reads heavier than the outline SF Symbol.
+    /// A solid calendar in the opposite color of the icons beside it, to be
+    /// found at a glance: black where macOS draws them white, and white where
+    /// it draws them black. The line and the star have the others' color, so
+    /// it shows on any wallpaper. It can't be a template image, since macOS
+    /// draws those like the rest.
     static let icon: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
             guard let context = NSGraphicsContext.current else { return false }
-            NSColor.black.setFill()
-            NSBezierPath(roundedRect: NSRect(x: 1.5, y: 1, width: 15, height: 13.5), xRadius: 3, yRadius: 3).fill()
+            let othersAreWhite = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            let (body, details): (NSColor, NSColor) = othersAreWhite ? (.black, .white) : (.white, .black)
 
-            context.compositingOperation = .clear
-            // Gaps around the binder rings, the header line, and the star.
-            for x: CGFloat in [4, 11] {
-                NSBezierPath(roundedRect: NSRect(x: x, y: 12, width: 3, height: 6), xRadius: 1.5, yRadius: 1.5).fill()
+            // The edges are on whole points, to be sharp on a 1x display too.
+            body.setFill()
+            NSBezierPath(roundedRect: NSRect(x: 1, y: 1, width: 16, height: 14), xRadius: 3, yRadius: 3).fill()
+            // The binder rings, with a gap around each.
+            for x: CGFloat in [3, 11] {
+                context.compositingOperation = .clear
+                NSBezierPath(roundedRect: NSRect(x: x, y: 12, width: 4, height: 6), xRadius: 2, yRadius: 2).fill()
+                context.compositingOperation = .sourceOver
+                NSBezierPath(roundedRect: NSRect(x: x + 1, y: 13, width: 2, height: 4), xRadius: 1, yRadius: 1).fill()
             }
-            NSRect(x: 1.5, y: 10, width: 15, height: 1).fill(using: .clear)
+
+            details.setFill()
+            NSRect(x: 1, y: 10, width: 16, height: 1).fill()
             let star = NSBezierPath()
-            let center = NSPoint(x: 9, y: 5.6)
+            let center = NSPoint(x: 9, y: 5.3)
             for i in 0..<10 {
-                let radius: CGFloat = i.isMultiple(of: 2) ? 3.6 : 1.5
+                let radius: CGFloat = i.isMultiple(of: 2) ? 4 : 1.7
                 let angle = CGFloat.pi / 2 + CGFloat(i) * .pi / 5
                 let point = NSPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
                 if i == 0 { star.move(to: point) } else { star.line(to: point) }
             }
             star.close()
             star.fill()
-
-            context.compositingOperation = .sourceOver
-            for x: CGFloat in [4.75, 11.75] {
-                NSBezierPath(roundedRect: NSRect(x: x, y: 12.5, width: 1.5, height: 5), xRadius: 0.75, yRadius: 0.75).fill()
-            }
             return true
         }
-        image.isTemplate = true
         image.accessibilityDescription = "Quick Date Bar"
         return image
     }()

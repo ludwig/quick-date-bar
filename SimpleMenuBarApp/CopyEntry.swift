@@ -139,6 +139,22 @@ struct FormatDraft {
         !DateFormats.string(format, from: .now).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// What's wrong with its year, when that's likely a slip. YYYY is the year
+    /// the week belongs to, so it goes with a week number and yyyy with a date.
+    /// The other one looks right until a few days around New Year.
+    var yearWarning: String? {
+        // Every second piece is in quotes.
+        let letters = Set(format.split(separator: "'", omittingEmptySubsequences: false)
+            .enumerated().filter { $0.offset.isMultiple(of: 2) }.flatMap(\.element))
+        if letters.contains("Y"), !letters.contains("w") {
+            return "YYYY gives the wrong year around New Year. Use yyyy."
+        }
+        if letters.contains("y"), letters.contains("w"), letters.isDisjoint(with: "MLdDQq") {
+            return "With ww, yyyy is wrong around New Year. Use YYYY."
+        }
+        return nil
+    }
+
     /// The entry `CopyEntry.custom` reads back.
     var saved: [String: Any] {
         let name = name.trimmingCharacters(in: .whitespaces)
