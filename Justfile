@@ -49,7 +49,7 @@ install: build-if-needed
 # Compile and run the checks (no Xcode test target needed).
 test:
     mkdir -p build
-    swiftc -swift-version 6 -o build/tests {{app_name}}/{DateFormats,PasteboardBackup,GlobalHotKey,StatusBarController}.swift Tests/*.swift
+    swiftc -swift-version 6 -o build/tests $(ls {{app_name}}/*.swift | grep -vE '/(main|AppDelegate)\.swift$') Tests/*.swift
     build/tests
 
 # Regenerate the app icon PNGs in AppIcon.appiconset from scripts/make-icon.swift.
