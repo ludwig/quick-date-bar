@@ -6,20 +6,23 @@ contents back if I copied by mistake.
 
 ## Menu
 
-| Item | Example | Key while menu is open |
+| Item | Copies | Key while the menu is open |
 |---|---|---|
-| Restore Old Pasteboard | whatever was on the clipboard before the last copy | `0` |
-| Copy today's date | `2026-09-10` | `1` |
-| Copy now in ISO8601 format | `2026-09-10T00:15:30-07:00` | `2` |
-| Copy now as filename string | `2026_09_10__00_15_30` | `3` |
-| Copy current week | `2026-W37` (ISO 8601 week) | `w` |
-| Copy Evernote journal prefix | `2026-09-10: Thursday... ` | `e` |
-| Copy Hugo front matter template | YAML block with the ISO timestamp | `f` |
-| Copy new UUID | `3f2b8c1e-9a4d-4e7b-8f10-6c2d5a9e0b41` (random, lowercase) | `u` |
+| Restore Old Pasteboard | whatever was on the clipboard before the last copy | `⌘0` |
+| Copy today's date | `2026-09-10` | `⌘1` |
+| Copy now in ISO8601 format | `2026-09-10T00:15:30-07:00` | `⌘2` |
+| Copy now as filename string | `2026_09_10__00_15_30` | `⌘3` |
+| Copy current week | `2026-W37` (ISO 8601 week) | `⌘W` |
+| Copy Evernote journal prefix | `2026-09-10: Thursday... ` | `⌘E` |
+| Copy Hugo front matter template | YAML block with the ISO timestamp | `⌘F` |
+| Copy new UUID | `3f2b8c1e-9a4d-4e7b-8f10-6c2d5a9e0b41` (random, lowercase) | `⌘U` |
 | Launch at Login | toggles login item registration | |
-| Quit | | `q` |
+| Quit | | `⌘Q` |
 
 **Global hotkey:** `⌃⌥⌘D` copies today's date from any app.
+
+Each item shows what it would copy under its title (in brackets before macOS
+14.4). After a copy, the menu bar icon turns into a check mark for a moment.
 
 ### Custom formats
 
@@ -44,7 +47,8 @@ and the week-based year.
 
 ### Restore and pasteboard privacy
 
-Every copy first snapshots the current clipboard so Restore can undo it. On
+A copy first saves everything on the clipboard, so Restore can put it back.
+Several copies in a row still restore what you had before the first one. On
 macOS 15.4 and later, reading the clipboard programmatically shows a
 "paste from other apps" alert the first time. After that the app appears in
 System Settings › Privacy & Security › Paste from Other Apps. Choose
@@ -62,7 +66,7 @@ Requires Xcode and [just](https://github.com/casey/just).
 just build     # Release build into build/DerivedData
 just run       # build if needed, then launch from the build directory
 just install   # build if needed, ad-hoc sign, replace /Applications copy, relaunch
-just test      # boundary-date checks for the formatters
+just test      # checks for dates, Restore, the menu items and the check mark
 just icon      # regenerate the app icon PNGs from scripts/make-icon.swift
 just release 1.0  # bump MARKETING_VERSION, commit, tag v1.0, build, zip, push, publish a GitHub release
 just clean
@@ -77,5 +81,5 @@ just clean
 - `SimpleMenuBarApp/DateFormats.swift`: all date rendering (Foundation only, testable).
 - `SimpleMenuBarApp/PasteboardBackup.swift`: copy with snapshot, restore, privacy check.
 - `SimpleMenuBarApp/GlobalHotKey.swift`: Carbon `RegisterEventHotKey` wrapper.
-- `Tests/DateFormatsTests.swift`: run by `just test` with plain `swiftc`.
+- `Tests/`: run by `just test` with plain `swiftc`, on a private pasteboard.
 - `scripts/make-icon.swift`: draws the app icon (calendar SF Symbol on a blue tile); `just icon` writes all sizes into the asset catalog.
