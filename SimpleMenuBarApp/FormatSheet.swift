@@ -22,9 +22,16 @@ struct FormatSheet: View {
                         // These tick, but the text fields and the key don't
                         // need to redraw every second.
                         TimelineView(.periodic(from: .now, by: 1)) { parts(at: $0.date) }
-                        Text("Put text in 'single quotes', like 'T'. [All the letters](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns)")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                        Group {
+                            if draft.hasWrongYear {
+                                Label("YYYY gives the wrong year around New Year. Use yyyy.", systemImage: "exclamationmark.triangle.fill")
+                                    .symbolRenderingMode(.multicolor)
+                            } else {
+                                Text("Put text in 'single quotes', like 'T'. [All the letters](https://www.unicode.org/reports/tr35/tr35-dates.html#Date_Format_Patterns)")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .font(.callout)
                     }
                     Toggle("Use UTC", isOn: $draft.utc)
                     TextField("Name", text: $draft.name, prompt: Text("optional"))

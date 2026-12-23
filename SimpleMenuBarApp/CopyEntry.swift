@@ -139,6 +139,15 @@ struct FormatDraft {
         !DateFormats.string(format, from: .now).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Whether it says YYYY where yyyy is meant. YYYY is the year the week
+    /// belongs to: in a date it's wrong on a few days around New Year.
+    var hasWrongYear: Bool {
+        // Every second piece is in quotes.
+        let letters = format.split(separator: "'", omittingEmptySubsequences: false)
+            .enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element).joined()
+        return letters.contains("Y") && !letters.contains("w")
+    }
+
     /// The entry `CopyEntry.custom` reads back.
     var saved: [String: Any] {
         let name = name.trimmingCharacters(in: .whitespaces)

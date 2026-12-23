@@ -42,6 +42,10 @@ enum CustomFormatTests {
 
         let usable = ["", " ", "n", "yyyy", "'at'"].map { FormatDraft(format: $0).isUsable }
         expect("\(usable)", "[false, false, false, true, true]", "a format has to give some text")
+
+        let years = ["yyyy-MM-dd", "YYYY-MM-dd", "d.M.YY", DateFormats.week, "yyyy 'Year'", "YYYY 'week'"]
+        let wrong = years.filter { FormatDraft(format: $0).hasWrongYear }
+        expect(wrong.joined(separator: ", "), "YYYY-MM-dd, d.M.YY, YYYY 'week'", "YYYY is wrong without a week number")
     }
 
     private static func deleting() {

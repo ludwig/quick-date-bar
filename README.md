@@ -47,8 +47,9 @@ defaults write com.SixtyThreeBooks.SimpleMenuBarApp customFormats \
 
 It's in the menu the next time you open it, below the built-in formats.
 
-Patterns use the ISO 8601 calendar, so `ww` and `YYYY` give ISO week numbers
-and the week-based year.
+Write the year as `yyyy`. `YYYY` is the year the week belongs to, which goes with
+the week number `ww`, as in `YYYY-'W'ww`. In a date it's wrong on a few days
+around New Year. Both follow ISO 8601.
 
 ### Restore and pasteboard privacy
 
